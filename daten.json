@@ -1,0 +1,239 @@
+{
+ "stand": "2026-12-31T09:10:00+01:00",
+ "liste": "KW53-2026",
+ "plan": {
+  "title": "Menüplan 31. Dezember bis 6. Januar",
+  "days": [
+   {
+    "date": "2026-12-31",
+    "lunch": "Nichts geplant",
+    "dinner": "Nichts geplant",
+    "note": ""
+   },
+   {
+    "date": "2027-01-01",
+    "lunch": "Crêpes",
+    "dinner": "Erbsensuppe mit Feta nach Jamie Oliver",
+    "note": ""
+   },
+   {
+    "date": "2027-01-02",
+    "lunch": "Nichts geplant",
+    "dinner": "Nichts geplant",
+    "note": ""
+   },
+   {
+    "date": "2027-01-03",
+    "lunch": "Rösti mit Spiegelei und Salat",
+    "dinner": "Nichts geplant",
+    "note": "Eine Portion Rösti mehr machen und gleich kühlen. 4 Eier hart kochen. Salat für Montag vorbereiten."
+   },
+   {
+    "date": "2027-01-04",
+    "lunch": "Rösti-Rest mit hartem Ei zum Mitnehmen; Kopfsalat mit Hartkäse, Ei und Vollkornbrot zum Mitnehmen",
+    "dinner": "Wurst-Käse-Salat mit Ei und Vollkornbrot",
+    "note": "Salat für Dienstag vorbereiten, Sauce separat."
+   },
+   {
+    "date": "2027-01-05",
+    "lunch": "Kopfsalat mit Hartkäse, Ei und Vollkornbrot zum Mitnehmen",
+    "dinner": "Poulet-Curry mit Gemüse und Basmatireis",
+    "note": "Salat für Mittwoch vorbereiten, Sauce separat."
+   },
+   {
+    "date": "2027-01-06",
+    "lunch": "Kopfsalat mit Hartkäse, Ei und Vollkornbrot zum Mitnehmen",
+    "dinner": "Gefüllte Peperoni mit Hackfleisch und Gemüse",
+    "note": ""
+   }
+  ]
+ },
+ "items": [
+  {
+   "id": "kopfsalat",
+   "name": "Kopfsalat",
+   "qty": "4 Stück",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "cherrytomaten",
+   "name": "Cherrytomaten",
+   "qty": "250 g",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "kartoffeln",
+   "name": "Kartoffeln, festkochend",
+   "qty": "1,5 kg",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "suesskartoffel",
+   "name": "Süsskartoffel",
+   "qty": "1 Stück, ca. 200 g",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "peperoni",
+   "name": "Peperoni",
+   "qty": "3 Stück",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "zucchetti",
+   "name": "Zucchetti",
+   "qty": "2 Stück",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "karotten",
+   "name": "Karotten",
+   "qty": "3 Stück",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "zwiebeln",
+   "name": "Zwiebeln",
+   "qty": "3 Stück",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "rote-zwiebel",
+   "name": "Rote Zwiebel",
+   "qty": "1 Stück",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "sellerie",
+   "name": "Stangensellerie",
+   "qty": "1 Stück",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "minze",
+   "name": "Minze, frisch",
+   "qty": "1 Bund",
+   "dept": "Früchte & Gemüse"
+  },
+  {
+   "id": "vollkornbrot",
+   "name": "Vollkornbrot",
+   "qty": "2 × 500 g",
+   "dept": "Brot & Backwaren"
+  },
+  {
+   "id": "erbsen",
+   "name": "Erbsen, tiefgekühlt",
+   "qty": "400 g",
+   "dept": "Tiefkühl"
+  },
+  {
+   "id": "weissmehl",
+   "name": "Weissmehl",
+   "qty": "1 kg",
+   "dept": "Vorrat"
+  },
+  {
+   "id": "basmatireis",
+   "name": "Basmatireis",
+   "qty": "200 g",
+   "dept": "Vorrat"
+  },
+  {
+   "id": "kokosmilch",
+   "name": "Kokosmilch",
+   "qty": "1 Dose, 400 ml",
+   "dept": "Vorrat"
+  },
+  {
+   "id": "pelati",
+   "name": "Gehackte Pelati",
+   "qty": "1 Dose, 400 g",
+   "dept": "Vorrat"
+  },
+  {
+   "id": "essiggurken",
+   "name": "Essiggurken",
+   "qty": "1 Glas",
+   "dept": "Vorrat"
+  },
+  {
+   "id": "bouillon",
+   "name": "Gemüsebouillon",
+   "qty": "Vorrat prüfen",
+   "dept": "Vorrat"
+  },
+  {
+   "id": "curry",
+   "name": "Currypulver",
+   "qty": "Vorrat prüfen",
+   "dept": "Vorrat"
+  },
+  {
+   "id": "eier",
+   "name": "Eier",
+   "qty": "18 Stück",
+   "dept": "Milch, Käse & Eier"
+  },
+  {
+   "id": "milch",
+   "name": "Milch",
+   "qty": "1 l",
+   "dept": "Milch, Käse & Eier"
+  },
+  {
+   "id": "butter",
+   "name": "Butter",
+   "qty": "1 Stück, 250 g",
+   "dept": "Milch, Käse & Eier"
+  },
+  {
+   "id": "doppelrahm",
+   "name": "Doppelrahm",
+   "qty": "1 Becher (0,75 dl nötig)",
+   "dept": "Milch, Käse & Eier"
+  },
+  {
+   "id": "feta",
+   "name": "Feta",
+   "qty": "200 g",
+   "dept": "Milch, Käse & Eier"
+  },
+  {
+   "id": "gruyere",
+   "name": "Gruyère",
+   "qty": "350 g",
+   "dept": "Milch, Käse & Eier"
+  },
+  {
+   "id": "hartkaese",
+   "name": "Hartkäse für Salat",
+   "qty": "150 g",
+   "dept": "Milch, Käse & Eier"
+  },
+  {
+   "id": "hinterschinken",
+   "name": "Hinterschinken",
+   "qty": "120 g",
+   "dept": "Fleisch & Fisch"
+  },
+  {
+   "id": "cervelat",
+   "name": "Cervelat",
+   "qty": "2 Packungen à 2 Stück",
+   "dept": "Fleisch & Fisch"
+  },
+  {
+   "id": "poulet",
+   "name": "Pouletbrust",
+   "qty": "400 g (erst ab Mo 4.1.)",
+   "dept": "Fleisch & Fisch"
+  },
+  {
+   "id": "hackfleisch",
+   "name": "Rindshackfleisch",
+   "qty": "200 g (erst ab Mo 4.1.)",
+   "dept": "Fleisch & Fisch"
+  }
+ ]
+}

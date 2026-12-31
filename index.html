@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menü &amp; Einkauf</title>
+<meta name="description" content="Menüplan ansehen und Einkaufsliste abhaken, auch ohne Internet.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd500">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191812);--ink:light-dark(#17160f,#f5f2e4);--soft:light-dark(#66634f,#b3ae98);--line:light-dark(#dcd9c8,#3d3a2c);--band:light-dark(#ffd500,#e8c200);--on:#17160f;--red:light-dark(#c81e1e,#ff7b6b);--field:light-dark(#fff9d6,#2a2718)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+.in{max-width:900px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+input[type=checkbox]{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ink);border-radius:5px;background:var(--bg);display:grid;place-items:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--ink)}
+input[type=checkbox]:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:var(--on);padding-block:20px 0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:4px 20px}
+h1{font:700 clamp(38px,8vw,52px)/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+#count{font:600 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+.bar{height:10px;border:2px solid var(--on);border-radius:6px;margin:14px 0 16px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--on);transition:width .25s}
+.tabs{display:flex;gap:4px}
+.tabs button{flex:0 1 170px;border:0;border-radius:8px 8px 0 0;background:transparent;font-weight:600;color:var(--on);font-size:17px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+header :focus-visible{outline-color:var(--on)}
+</style>
+<header><div class="in">
+<div class="top"><h1>Menü &amp; Einkauf</h1><div id="count" aria-live="polite">&nbsp;</div></div>
+<div class="bar"><div id="fill"></div></div>
+<div class="tabs" role="tablist">
+<button id="t-plan" role="tab" aria-controls="v-plan" aria-selected="true">Menüplan</button>
+<button id="t-shop" role="tab" aria-controls="v-shop" aria-selected="false">Einkaufen</button>
+<button id="t-table" role="tab" aria-controls="v-table" aria-selected="false">Tabelle</button></div>
+</div></header>
+<style>
+main{padding-block:16px 110px}
+.hint{color:var(--soft);margin:0 0 12px;font-size:15px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-weight:600;padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{border-bottom:1px solid var(--line);padding:2px}
+.c1{width:48px}.c3{width:120px}.c4{width:210px}.c5{width:48px}
+td.k{padding-left:8px}
+td input:not([type]),td select{width:100%;height:44px;border:0;background:transparent;padding:0 8px;border-radius:4px;text-overflow:ellipsis}
+td select option{background:var(--bg);color:var(--ink)}
+td input:not([type]):focus,td select:focus{background:var(--field)}
+.x{width:44px;border:0;background:none;font-size:24px;line-height:1;color:var(--soft)}.x:hover{color:var(--red)}
+tr.done input:not([type]){text-decoration:line-through;color:var(--soft)}
+tr.blank .x,tr.blank .k input,tr.blank select{visibility:hidden}
+@media(max-width:620px){
+thead{display:none}table,tbody{display:block}
+tr{display:grid;grid-template-columns:42px minmax(0,1fr) 88px 44px;border-bottom:1px solid var(--line);align-items:center}
+td{border:0;padding:0}td.k{padding-left:4px}
+td.d{grid-column:2/4;grid-row:2;margin-top:-8px}td.d select{color:var(--soft);font-size:16px}
+tr.blank td.d{display:none}}
+</style>
+<main class="in">
+<section id="v-table" role="tabpanel" aria-labelledby="t-table">
+<p class="hint">Artikel eintippen, mit Enter zur nächsten Zeile. Ganze Listen aus Excel oder einer Nachricht kannst du direkt in ein Artikelfeld einfügen oder unten als CSV einlesen.</p>
+<table><thead><tr><th class="c1"></th><th>Artikel</th><th class="c3">Menge</th><th class="c4">Abteilung</th><th class="c5"></th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+<style>
+#add{display:flex;gap:8px;margin-bottom:8px}
+#quick{flex:1;height:48px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 12px}
+.solid{border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;padding:0 18px}
+h2{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:24px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.it{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer;font-size:19px;user-select:none;-webkit-user-select:none}
+.it span{flex:1;overflow-wrap:anywhere}.it b{font-weight:600;max-width:40%;text-align:right;overflow-wrap:anywhere}
+.it.done{color:var(--soft)}.it.done span{text-decoration:line-through}
+.empty{padding:36px 0;font-size:19px}.empty button{margin-top:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;align-items:center}
+.acts button{border:2px solid var(--line);background:none;border-radius:8px;padding:0 14px;font-weight:500}
+.acts button:disabled{opacity:.45;cursor:default}
+#status{color:var(--soft);font-size:14px;margin:14px 0 0}
+#toast{position:fixed;inset:auto 16px 16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:0 12px}
+</style>
+<section id="v-shop" role="tabpanel" aria-labelledby="t-shop" hidden>
+<form id="add"><input id="quick" placeholder="Noch etwas vergessen?" aria-label="Artikel hinzufügen" autocomplete="off" enterkeyhint="done"><button class="solid">Hinzufügen</button></form>
+<div id="shop"></div>
+</section>
+<style>
+#ptitle{margin-top:4px}
+.day{display:grid;grid-template-columns:128px minmax(0,1fr) minmax(0,1fr);gap:4px 20px;padding:14px 12px;border-bottom:1px solid var(--line)}
+.day time{font:700 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+.day time small{display:block;font:500 14px/1.4 Barlow,"Segoe UI",sans-serif;color:var(--soft)}
+.day dl{margin:0}.day dt{font-size:14px;color:var(--soft)}.day dd{margin:0;font-size:18px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.day dd.no{font-weight:400;color:var(--soft)}
+.day p{grid-column:2/-1;margin:2px 0 0;font-size:14px;color:var(--soft)}
+.day.now{background:var(--field);border-radius:8px}
+@media(max-width:620px){.day{grid-template-columns:96px minmax(0,1fr);column-gap:14px}.day time{font-size:18px}.day dl,.day p{grid-column:2}.day time{grid-row:1/4}}
+</style>
+<section id="v-plan" role="tabpanel" aria-labelledby="t-plan" hidden>
+<h2 id="ptitle">Menüplan</h2><div id="plan"></div>
+</section>
+<div class="acts" id="lacts">
+<button id="load">CSV einlesen</button><input type="file" id="file" accept=".csv,.txt,text/csv,text/plain" aria-label="CSV-Datei wählen" hidden>
+<button id="clear">Abgehakte löschen</button><button id="reset">Alle Haken entfernen</button><button id="copy">Liste kopieren</button>
+</div>
+<p id="status" role="status"></p>
+<div class="acts" id="app"><button id="sync">Aktualisieren</button><button id="install" hidden>Aufs Handy installieren</button></div>
+</main>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Rückgängig</button></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Abteilungen in Laufreihenfolge, mit Stichwörtern für die automatische Zuordnung
+const D=[
+['Früchte & Gemüse','apfel|äpfel|birne|banane|orange|zitrone|limette|beere|traube|kiwi|mango|ananas|melone|salat|gurke|tomate|peperoni|zucchetti|zucchini|aubergine|karotte|rüebli|kartoffel|zwiebel|knoblauch|lauch|sellerie|brokkoli|broccoli|blumenkohl|kohl|spinat|pilz|champignon|avocado|ingwer|kürbis|fenchel|radies|spargel|petersilie|basilikum|schnittlauch|gemüse|früchte'],
+['Brot & Backwaren','brot|brötli|zopf|gipfeli|toast|weggli|baguette|kuchen|tortilla|wrap'],
+['Tiefkühl','tiefkühl|tk |glace|pommes|fischstäbli|pizza'],
+['Vorrat','teig|nudel|spaghetti|penne|reis|mehl|zucker|salz|pfeffer|öl|essig|bouillon|sauce|ketchup|senf|mayo|dose|pelati|linsen|kichererbsen|bohnen|müesli|flocken|konfi|honig|gewürz|curry|paprika|hefe|backpulver|kokosmilch|nüsse|mandel'],
+['Snacks & Süsses','schoko|chips|guetzli|biscuit|gummi|riegel|popcorn|cracker'],
+['Getränke','wasser|saft|cola|bier|wein|tee|kaffee|sirup|rivella|eistee|energy'],
+['Milch, Käse & Eier','milch|rahm|joghurt|jogurt|quark|butter|käse|mozzarella|parmesan|feta|gruyère|ricotta|mascarpone|eier|ei'],
+['Fleisch & Fisch','fleisch|poulet|huhn|rind|schwein|kalb|hack|wurst|cervelat|speck|schinken|salami|steak|plätzli|geschnetzelt|lachs|fisch|thon|crevetten'],
+['Haushalt & Drogerie','papier|waschmittel|abwasch|spülmittel|seife|shampoo|dusch|zahn|deo|müllsack|abfallsack|kehrichtsack|folie|schwamm|putz|reiniger|batterie|serviette|taschentuch|windel|pflaster|kerze'],
+['Sonstiges','']];
+const LAST='Sonstiges';
+const guess=n=>{n=' '+n.toLowerCase()+' ';
+ if(/kokosmilch|erdnussbutter/.test(n))return'Vorrat';
+ if(/toilettenpapier|backpapier/.test(n))return'Haushalt & Drogerie';
+ for(const [d,k] of D)for(const w of k?k.split('|'):[])if(w.length<4?new RegExp('(^|[\\s-])'+w.trim()+'(?=[\\s-])').test(n):n.includes(w))return d;
+ return LAST};
+
+let store={items:{},gone:[],liste:'',stand:'',plan:null,view:'plan'};
+try{const s=JSON.parse(localStorage.getItem('menuplan'));if(s&&s.items)store={...store,...s}}catch{}
+const keep=()=>{try{localStorage.setItem('menuplan',JSON.stringify(store))}catch{}};
+let undo=null,tt=0;
+const all=()=>Object.entries(store.items).map(([id,v])=>({...v,id})).sort((a,b)=>a.pos-b.pos||(a.id<b.id?-1:1));
+const find=id=>all().find(x=>x.id===id);
+const strip=({id,...v})=>v;
+const put=x=>{store.items[x.id]=strip(x);store.gone=store.gone.filter(i=>i!==x.id);keep()};
+const del=id=>{if(store.items[id]?.repo)store.gone.push(id);delete store.items[id];keep()};
+
+// Neue Daten aus dem Repository. Gleiche Liste: Haken und Gelöschtes bleiben. Neue Liste: ersetzt die alte, eigene offene Artikel bleiben.
+function merge(d){
+ const neu=d.liste!==store.liste,old=store.items,it={};
+ for(const [id,x] of Object.entries(old))if(!x.repo?(!neu||!x.done):false)it[id]=x;
+ if(neu)store.gone=[];
+ (d.items||[]).forEach((x,i)=>{if(store.gone.includes(x.id))return;
+  it[x.id]={name:x.name,qty:x.qty||'',dept:x.dept||guess(x.name),man:true,repo:true,done:!neu&&!!old[x.id]?.done,pos:i+1}});
+ store={...store,items:it,liste:d.liste,stand:d.stand,plan:d.plan};keep()}
+const when=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleString('de-CH',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
+const status=t=>$('status').textContent=(t?t+' ':'')+(store.stand?'Stand vom '+when(store.stand)+'. ':'')+'Haken und Änderungen bleiben auf diesem Gerät.';
+async function sync(hand){
+ try{const a=await fetch('daten.json',{cache:'no-cache'});if(!a.ok)throw 0;const d=await a.json();
+  const neu=d.stand!==store.stand;
+  if(neu){document.activeElement?.blur?.();merge(d);render();plan()}
+  status(a.headers.get('x-offline')?'Offline.':'');
+  if(hand)toast(a.headers.get('x-offline')?'Keine Verbindung':neu?'Neuer Stand geladen':'Alles aktuell',null);
+  else if(neu)toast('Neuer Menüplan geladen',null);
+ }catch{status('Offline.');if(hand)toast('Keine Verbindung',null)}
+}
+
+// Tabelle
+const rows=new Map();let blanks=[];
+const mk=id=>{const tr=document.createElement('tr');tr.dataset.id=id;
+ tr.innerHTML=`<td class="k"><input type="checkbox" id="k-${esc(id)}" aria-label="Abhaken"></td><td><input id="n-${esc(id)}" class="n" aria-label="Artikel" placeholder="Artikel" autocomplete="off" enterkeyhint="next"></td><td><input id="q-${esc(id)}" class="q" aria-label="Menge" placeholder="Menge" autocomplete="off" enterkeyhint="next"></td><td class="d"><select id="d-${esc(id)}" aria-label="Abteilung">${D.map(d=>`<option>${esc(d[0])}</option>`).join('')}</select></td><td><button class="x" aria-label="Zeile löschen">×</button></td>`;
+ return tr};
+function table(list){
+ const want=Math.max(3,8-list.length);
+ while(blanks.length<want)blanks.push(uid());
+ const ids=[...list.map(x=>x.id),...blanks],set=new Set(ids),tb=$('tb');
+ for(const [id,tr] of rows)if(!set.has(id)){tr.remove();rows.delete(id)}
+ ids.forEach((id,i)=>{let tr=rows.get(id);if(!tr)rows.set(id,tr=mk(id));
+  if(tb.children[i]!==tr)tb.insertBefore(tr,tb.children[i]||null)});
+ for(const x of list){const tr=rows.get(x.id),a=document.activeElement;
+  const f=(e,v)=>{if(e!==a&&e.value!==v)e.value=v};
+  tr.className=x.done?'done':'';
+  tr.querySelector('[type=checkbox]').checked=!!x.done;
+  f(tr.querySelector('.n'),String(x.name??''));f(tr.querySelector('.q'),String(x.qty??''));
+  tr.querySelector('select').value=D.some(d=>d[0]===x.dept)?x.dept:LAST}
+ for(const id of blanks)rows.get(id).className='blank';
+}
+// Einkaufen
+function shop(list){
+ const el=$('shop'),f=document.activeElement?.id;
+ const named=list.filter(x=>x.name);
+ if(!named.length){el.innerHTML='<div class="empty">Noch nichts auf der Liste.<br><button class="solid" id="go">Tabelle ausfüllen</button></div>';return}
+ const known=new Set(D.map(d=>d[0]));
+ el.innerHTML=D.map(([d])=>{const g=named.filter(x=>(known.has(x.dept)?x.dept:LAST)===d).sort((a,b)=>!!a.done-!!b.done);
+  return g.length?`<h2>${esc(d)}</h2>`+g.map(x=>`<label class="it${x.done?' done':''}"><input type="checkbox" id="s-${esc(x.id)}" data-id="${esc(x.id)}"${x.done?' checked':''}><span>${esc(x.name)}</span><b>${esc(x.qty)}</b></label>`).join(''):''}).join('');
+ if(f?.startsWith('s-'))$(f)?.focus({preventScroll:true});
+}
+function render(){
+ const l=all(),named=l.filter(x=>x.name),n=named.length,k=named.filter(x=>x.done).length;
+ table(l);shop(l);
+ $('count').textContent=!n?'Noch leer':k===n?'Alles erledigt':`${k} von ${n} erledigt`;
+ $('fill').style.width=(n?k/n*100:0)+'%';
+ $('clear').disabled=$('reset').disabled=!l.some(x=>x.done);$('copy').disabled=!n;
+}
+// Menüplan aus daten.json
+function plan(){
+ const p=store.plan,ds=Array.isArray(p?.days)?p.days:[];
+ $('ptitle').textContent=ds.length&&p.title?p.title:'Menüplan';
+ if(!ds.length){$('plan').innerHTML='<div class="empty">Noch kein Menüplan eingetragen.<br>Sobald ein neuer Plan bereitsteht, erscheint er hier.</div>';return}
+ const n=new Date(),today=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+ const meal=(l,t)=>{t=String(t||'Nicht geplant');return`<dl><dt>${l}</dt><dd${/^(kein|nicht)/i.test(t)?' class="no"':''}>${esc(t)}</dd></dl>`};
+ $('plan').innerHTML=ds.map(d=>{const [y,m,t]=String(d.date).split('-').map(Number),w=new Date(y,m-1,t);
+  const now=d.date===today,wd=isNaN(w)?'':w.toLocaleDateString('de-CH',{weekday:'long'});
+  return`<article class="day${now?' now':''}"><time>${esc(wd)}<small>${isNaN(w)?esc(d.date):t+'.'+m+'.'}${now?' · heute':''}</small></time>${meal('Mittag',d.lunch)}${meal('Abend',d.dinner)}${d.who||d.note?`<p>${esc([d.who,d.note].filter(Boolean).join(' · '))}</p>`:''}</article>`}).join('');
+}
+const VIEWS=['plan','shop','table'];
+function show(v){store.view=v;keep();$('lacts').hidden=v==='plan';if(v==='plan')plan();
+ for(const n of VIEWS){$('v-'+n).hidden=n!==v;$('t-'+n).setAttribute('aria-selected',n===v)}}
+const nextPos=()=>Math.max(Date.now(),(all().at(-1)?.pos||0)+1);
+function ensure(id){let x=find(id);if(x)return x;
+ const i=blanks.indexOf(id);if(i>=0)blanks=blanks.slice(i+1);
+ return{id,name:'',qty:'',dept:LAST,done:false,man:false,pos:nextPos()}}
+function toast(t,old){undo=old;$('msg').textContent=t;$('undo').hidden=!old;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)}
+// «500 g Mehl», «Mehl <Tab> 500 g», «- Mehl»
+function parse(line){
+ let [a,b='',c='']=line.split('\t').map(s=>s.trim());
+ a=a.replace(/^([-*•–]|\[[ x]?\]|☐|✓)\s*/i,'');
+ if(!b){const m=a.match(/^(\d+(?:[.,\/]\d+)?\s*(?:x|kg|g|l|dl|cl|ml|stk\.?|stück|pack|pkg\.?|dosen?|bund|el|tl|flaschen?)?)\s+(.+)$/i);if(m){b=m[1];a=m[2]}}
+ const d=D.find(d=>d[0].toLowerCase()===c.toLowerCase());
+ return a&&{name:a,qty:b,dept:d?d[0]:guess(a),man:!!d,done:false}}
+
+const tb=$('tb'),idOf=e=>e.target.closest('tr')?.dataset.id;
+tb.addEventListener('input',e=>{const id=idOf(e),t=e.target;if(t.type==='checkbox'||t.tagName==='SELECT')return;
+ const x=ensure(id);
+ if(t.classList.contains('n')){x.name=t.value;if(!x.man)x.dept=guess(t.value)}else x.qty=t.value;
+ put(x);render()});
+tb.addEventListener('change',e=>{const x=find(idOf(e)),t=e.target;if(!x)return;
+ if(t.type==='checkbox')x.done=t.checked;
+ else if(t.tagName==='SELECT'){x.dept=t.value;x.man=true}
+ else{x.name=String(x.name).trim();x.qty=String(x.qty).trim();
+  if(!x.name&&!x.qty){del(x.id);setTimeout(render);return}}
+ put(x);render()});
+tb.addEventListener('click',e=>{if(!e.target.classList.contains('x'))return;
+ const x=find(idOf(e));if(!x)return;del(x.id);render();toast(`«${x.name||'Zeile'}» gelöscht`,[x])});
+tb.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.matches('.n,.q'))return;
+ e.preventDefault();e.target.closest('tr').nextElementSibling?.querySelector('.n').focus()});
+tb.addEventListener('paste',e=>{if(!e.target.classList.contains('n'))return;
+ const s=e.clipboardData.getData('text/plain').replace(/\s+$/,'');if(!/[\n\t]/.test(s))return;
+ e.preventDefault();
+ let p=s.split(/\r?\n/).map(parse).filter(Boolean);
+ if(p.length&&/^(artikel|produkt|zutat)$/i.test(p[0].name))p.shift();
+ if(!p.length)return;
+ const id=idOf(e),l=all(),i=l.findIndex(x=>x.id===id);
+ let from=i>=0?l[i].pos:nextPos(),to=i>=0&&l[i+1]?l[i+1].pos:from+p.length+1;
+ const step=(to-from)/(p.length+1);
+ const free=i<0||!l[i].name;
+ e.target.blur();
+ p.forEach((x,k)=>put({...x,id:k===0&&free?ensure(id).id:uid(),pos:from+step*(k+(free?0:1))}));
+ render();toast(p.length+(p.length===1?' Artikel':' Artikel')+' eingefügt',null)});
+
+$('shop').addEventListener('change',e=>{const x=find(e.target.dataset.id);if(x){x.done=e.target.checked;put(x);render()}});
+$('shop').addEventListener('click',e=>{if(e.target.id==='go'){show('table');tb.querySelector('.n').focus()}});
+$('add').addEventListener('submit',e=>{e.preventDefault();const x=parse($('quick').value.trim());if(!x)return;
+ put({...x,id:uid(),pos:nextPos()});$('quick').value='';render()});
+$('t-table').onclick=()=>show('table');$('t-shop').onclick=()=>show('shop');$('t-plan').onclick=()=>show('plan');
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const v=VIEWS[(VIEWS.indexOf(store.view)+(e.key==='ArrowRight'?1:2))%3];show(v);$('t-'+v).focus()});
+$('clear').onclick=()=>{const o=all().filter(x=>x.done);o.forEach(x=>del(x.id));render();toast(`${o.length} abgehakte Artikel gelöscht`,o)};
+$('reset').onclick=()=>{const o=all().filter(x=>x.done);o.forEach(x=>put({...x,done:false}));render();toast('Alle Haken entfernt',o)};
+$('undo').onclick=()=>{typeof undo==='function'?undo():undo?.forEach(put);undo=null;$('toast').hidden=true;render()};
+$('copy').onclick=async()=>{const t=all().filter(x=>x.name&&!x.done).map(x=>`${x.name}\t${x.qty}`.trim()).join('\n');
+ try{await navigator.clipboard.writeText(t);toast('Offene Artikel kopiert',null)}catch{toast('Kopieren wurde vom Browser verweigert',null)}};
+// CSV: Strichpunkt (Excel Schweiz), Tab oder Komma
+const cells=(l,d)=>{const o=[''];let q=false;for(let i=0;i<l.length;i++){const c=l[i];
+ if(c==='"'){if(q&&l[i+1]==='"'){o[o.length-1]+='"';i++}else q=!q}
+ else if(c===d&&!q)o.push('');else o[o.length-1]+=c}return o};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;
+ try{const b=await file.arrayBuffer();let s;
+  try{s=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{s=new TextDecoder('windows-1252').decode(b)}
+  const ls=s.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/).filter(l=>l.trim()&&!/^sep=/i.test(l)),h=ls[0]||'';
+  const d=h.includes(';')?';':h.includes('\t')?'\t':',';
+  const p=ls.map(l=>parse(cells(l,d).map(c=>c.replace(/\t/g,' ')).join('\t'))).filter(Boolean);
+  if(p.length&&/^(artikel|produkt|zutat)$/i.test(p[0].name))p.shift();
+  if(!p.length)toast('In der Datei stehen keine Artikel',null);
+  else{const from=nextPos(),n=p.map((x,k)=>({...x,id:uid(),pos:from+k}));n.forEach(put);render();
+   toast(`${n.length} Artikel eingelesen`,()=>n.forEach(x=>del(x.id)))}
+ }catch{toast('Die Datei liess sich nicht lesen',null)}
+ e.target.value=''};
+$('sync').onclick=()=>sync(true);
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+let ask=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('install').hidden=true};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+show(VIEWS.includes(store.view)?store.view:'plan');render();plan();
+status();sync();
+}
+</script>
+</body></html>
